@@ -19,9 +19,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.example.lender.data.Item
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.lender.data.InventoryItem
 import com.example.lender.data.MockRepository
-import com.example.lender.ui.components.FrostedGlassCard
 import com.example.lender.ui.theme.DarkGlassBackground
 import com.example.lender.ui.theme.EmeraldGreen
 
@@ -30,12 +30,17 @@ import com.example.lender.ui.theme.EmeraldGreen
 fun CatalogScreen(
     category: String,
     subcategory: String,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    viewModel: InventoryViewModel = viewModel()
 ) {
-    val items = MockRepository.items.filter { it.category == category && it.subCategory == subcategory }
-    var selectedItem by remember { mutableStateOf<Item?>(null) }
+    val items by viewModel.items.collectAsState()
+    var selectedItem by remember { mutableStateOf<InventoryItem?>(null) }
     val sheetState = rememberModalBottomSheetState()
     var showBottomSheet by remember { mutableStateOf(false) }
+
+    LaunchedEffect(category, subcategory) {
+        viewModel.getItemsForLab(category, subcategory)
+    }
 
     Scaffold(
         topBar = {
@@ -55,21 +60,31 @@ fun CatalogScreen(
         }
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize()) {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(8.dp),
-                contentPadding = PaddingValues(8.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(items) { item ->
-                    ItemCard(item = item, onClick = {
-                        selectedItem = item
-                        showBottomSheet = true
-                    })
+            if (items.isEmpty()) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = "No equipment currently listed for this laboratory.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            } else {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .padding(8.dp),
+                    contentPadding = PaddingValues(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(items) { item ->
+                        ItemCard(item = item, onClick = {
+                            selectedItem = item
+                            showBottomSheet = true
+                        })
+                    }
                 }
             }
 
@@ -82,6 +97,7 @@ fun CatalogScreen(
                         item = selectedItem!!,
                         onBorrow = {
                             if (MockRepository.borrowItem(selectedItem!!)) {
+                                viewModel.getItemsForLab(category, subcategory) // Refresh
                                 showBottomSheet = false
                             }
                         }
@@ -93,7 +109,7 @@ fun CatalogScreen(
 }
 
 @Composable
-fun ItemCard(item: Item, onClick: () -> Unit) {
+fun ItemCard(item: InventoryItem, onClick: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -112,12 +128,12 @@ fun ItemCard(item: Item, onClick: () -> Unit) {
             )
             Column(modifier = Modifier.padding(8.dp)) {
                 Text(
-                    text = item.title,
+                    text = item.name,
                     style = MaterialTheme.typography.titleSmall,
                     maxLines = 1
                 )
                 Spacer(modifier = Modifier.height(4.dp))
-                StatusBadge(available = item.availableQuantity, total = item.totalQuantity)
+                StatusBadge(available = item.availableCount, total = item.totalCount)
             }
         }
     }
@@ -142,13 +158,13 @@ fun StatusBadge(available: Int, total: Int) {
 }
 
 @Composable
-fun ItemDetailContent(item: Item, onBorrow: () -> Unit) {
+fun ItemDetailContent(item: InventoryItem, onBorrow: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(24.dp)
     ) {
-        Text(text = item.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(text = item.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(8.dp))
         Text(text = item.description, style = MaterialTheme.typography.bodyMedium)
         Spacer(modifier = Modifier.height(24.dp))
@@ -159,18 +175,19 @@ fun ItemDetailContent(item: Item, onBorrow: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Stock: ${item.availableQuantity} units left",
-                color = if (item.availableQuantity > 0) EmeraldGreen else Color.Red
+                text = "Stock: ${item.availableCount} units left",
+                color = if (item.availableCount > 0) EmeraldGreen else Color.Red
             )
             
             Button(
                 onClick = onBorrow,
-                enabled = item.availableQuantity > 0,
+                enabled = item.availableCount > 0,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.tertiary
                 )
             ) {
-                Text("Borrow Equipment")
+                val label = if (item.department == "Library Access") "Borrow Book" else "Borrow Equipment"
+                Text(label)
             }
         }
         Spacer(modifier = Modifier.height(24.dp))

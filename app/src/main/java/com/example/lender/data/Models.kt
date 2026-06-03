@@ -13,14 +13,14 @@ data class UserProfile(
 )
 
 @Immutable
-data class Item(
+data class InventoryItem(
     val id: String,
-    val title: String,
+    val name: String,
     val imageUrl: String,
-    val totalQuantity: Int,
-    val availableQuantity: Int,
-    val category: String,
-    val subCategory: String,
+    val totalCount: Int,
+    val availableCount: Int,
+    val department: String,
+    val laboratory: String,
     val description: String = "High-quality professional equipment for university laboratory use."
 )
 

@@ -6,11 +6,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.lender.screens.auth.RegistrationScreen
 import com.example.lender.screens.auth.OTPScreen
+import com.example.lender.screens.auth.LandingScreen
+import com.example.lender.screens.auth.LoginScreen
 import com.example.lender.screens.home.HomeScreen
 import com.example.lender.screens.catalog.SubCategoryScreen
 import com.example.lender.screens.catalog.CatalogScreen
 
 sealed class Screen(val route: String) {
+    object Landing : Screen("landing")
+    object Login : Screen("login")
     object Registration : Screen("registration")
     object OTP : Screen("otp")
     object Home : Screen("home")
@@ -26,8 +30,20 @@ sealed class Screen(val route: String) {
 fun NavGraph(navController: NavHostController) {
     NavHost(
         navController = navController,
-        startDestination = Screen.Registration.route
+        startDestination = Screen.Landing.route
     ) {
+        composable(Screen.Landing.route) {
+            LandingScreen(
+                onNavigateToLogin = { navController.navigate(Screen.Login.route) },
+                onNavigateToRegister = { navController.navigate(Screen.Registration.route) }
+            )
+        }
+        composable(Screen.Login.route) {
+            LoginScreen(
+                onNavigateToRegister = { navController.navigate(Screen.Registration.route) },
+                onBack = { navController.popBackStack() }
+            )
+        }
         composable(Screen.Registration.route) {
             RegistrationScreen(onNavigateToOTP = {
                 navController.navigate(Screen.OTP.route)

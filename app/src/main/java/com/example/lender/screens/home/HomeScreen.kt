@@ -4,8 +4,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -15,6 +18,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.example.lender.R
 import com.example.lender.data.AppLanguage
 import com.example.lender.data.AppStrings
 import com.example.lender.data.MockRepository
@@ -59,7 +63,7 @@ fun HomeScreen(onNavigateToSubCategory: (String) -> Unit) {
         ) { innerPadding ->
             Box(modifier = Modifier.fillMaxSize()) {
                 AsyncImage(
-                    model = "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&q=80&w=1200",
+                    model = R.drawable.bg_home,
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
@@ -79,11 +83,18 @@ fun HomeScreen(onNavigateToSubCategory: (String) -> Unit) {
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = AppStrings.get("home_title", lang),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
-                    )
+                    
+                    Surface(
+                        color = Color.Black.copy(alpha = 0.4f),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            text = AppStrings.get("home_title", lang),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
+                    }
                     Spacer(modifier = Modifier.height(24.dp))
 
                     val sectors = listOf(
@@ -140,6 +151,23 @@ fun DrawerContent(userProfile: com.example.lender.data.UserProfile, lang: AppLan
     var showSettings by remember { mutableStateOf(false) }
 
     Column(modifier = Modifier.padding(16.dp)) {
+        // Task 5: Profile Picture Placeholder
+        Surface(
+            modifier = Modifier.size(64.dp),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = null,
+                    modifier = Modifier.size(40.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+
         Text(
             text = userProfile.name,
             style = MaterialTheme.typography.headlineSmall,

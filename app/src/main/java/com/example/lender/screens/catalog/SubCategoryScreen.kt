@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.example.lender.R
 import com.example.lender.ui.components.FrostedGlassCard
 import com.example.lender.ui.theme.DarkGlassBackground
 
@@ -52,8 +53,14 @@ fun SubCategoryScreen(
         containerColor = Color.Transparent
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize()) {
+            val backgroundImage = if (category == "Library Access") {
+                R.drawable.bg_library
+            } else {
+                R.drawable.bg_home // Use the FOE image as fallback/default for labs
+            }
+
             AsyncImage(
-                model = "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&q=80&w=1200",
+                model = backgroundImage,
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize().blur(10.dp),
                 contentScale = ContentScale.Crop
@@ -66,6 +73,16 @@ fun SubCategoryScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                // Task 4: Instruction Text
+                item {
+                    Text(
+                        text = "Select the laboratory!",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                }
+
                 items(subCategories) { sub ->
                     FrostedGlassCard(
                         modifier = Modifier

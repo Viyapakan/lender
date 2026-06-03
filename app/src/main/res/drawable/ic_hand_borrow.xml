@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,70 L40,80 L80,40 L70,30 L40,60 L35,55 Z" />
+    <!-- Minimalist Hand Shape -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,30 C45,30 38,37 38,46 L38,65 C38,70 42,74 47,74 L61,74 C66,74 70,70 70,65 L70,46 C70,37 63,30 54,30 Z M46,46 C46,42 50,38 54,38 C58,38 62,42 62,46 L62,65 C62,67 60,69 58,69 L50,69 C48,69 46,67 46,65 L46,46 Z" />
+</vector>
